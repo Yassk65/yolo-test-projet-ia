@@ -1,0 +1,3 @@
+modèle,exactitude,f1_macro,rappel_autre,graine,paramètres,durée_s
+YOLO sans augmentation,0.9195,0.9119,557/567,42,"{""modele"": ""yolo26n-cls.pt"", ""imgsz"": 128, ""epochs"": 15, ""patience"": 5, ""freeze"": 9, ""augmentation"": false, ""ultralytics"": ""8.4.202""}",9
+YOLO avec augmentation,0.921,0.916,551/567,42,"{""modele"": ""yolo26n-cls.pt"", ""imgsz"": 128, ""epochs"": 15, ""patience"": 5, ""freeze"": 9, ""augmentation"": true, ""ultralytics"": ""8.4.202""}",988

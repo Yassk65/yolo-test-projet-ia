@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trier les déchets par matière à partir d'une photo · IIAA752</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dim">
+
+  <canvas id="bg3d"></canvas>
+  <div class="veil" id="veilLeft"></div>
+  <div class="veil" id="veilFull"></div>
+
+  <div id="viewport">
+    <div id="stage">
+
+      <!-- ============ CHROME (commun à toutes les slides) ============ -->
+      <header class="chrome-top">
+        <div class="brand"><span class="logo">♻</span><span>TRI<b>·</b>IA</span><span class="sep"></span><span
+            id="sectionName" class="section-name">Introduction</span></div>
+        <div class="course">IIAA752 · Sujet 6</div>
+      </header>
+
+      <!-- ===================== 1. TITRE ===================== -->
+      <section class="slide s-title" data-cam="hero" data-veil="left" data-name="Introduction"
+        data-notes="Contexte : un centre de tri. Le modèle propose une matière et une probabilité, le trieur garde la décision. Pas de pilotage d'éjecteur.">
+        <div class="title-wrap">
+          <div class="kicker" data-rv><span class="dot"></span>IIAA752 · Sujet 6 · Vision par ordinateur</div>
+          <h1 class="mega" data-rv>Trier les déchets<br><em>par matière</em><br>à partir d'une photo</h1>
+          <p class="lead" data-rv>Une caméra bon marché peut-elle aider les trieurs d'un centre de tri&nbsp;?</p>
+          <div class="authors" data-rv>
+            <div class="author"><span class="avatar">YO</span><b>Yassine Ouedraogo</b></div>
+            <div class="author"><span class="avatar">SB</span><b>Steve Hakira Bako</b></div>
+          </div>
+          <div class="hint" data-rv><kbd>→</kbd> avancer <kbd>←</kbd> reculer <kbd>F</kbd> plein écran <kbd>N</kbd>
+            notes</div>
+        </div>
+        <div class="hud" data-rv>
+          <div class="hud-head"><span class="rec"></span>CAM-01 · tapis de tri<span class="hud-tag">illustration</span>
+          </div>
+          <div class="hud-main">
+            <div class="hud-icon" id="hudIcon">🍾</div>
+            <div>
+              <div class="hud-label" id="hudLabel">verre</div>
+              <div class="hud-prob">probabilité <b id="hudProb">0,97</b></div>
+            </div>
+          </div>
+          <div class="hud-bars" id="hudBars"></div>
+          <div class="hud-foot">Le modèle propose · <b>le trieur décide</b></div>
+        </div>
+      </section>
+
+      <!-- ===================== 2. LA QUESTION ===================== -->
+      <section class="slide" data-cam="side" data-veil="full" data-name="La question" data-hook="question"
+        data-notes="Contexte : un centre de tri. Le modèle propose une matière et une probabilité, le trieur garde la décision. Pas de pilotage d'éjecteur.">
+        <h2 class="title" data-rv><span class="num">01</span>La question posée</h2>
+
+        <div class="pipeline" data-rv>
+          <div class="pnode">
+            <div class="pvis pimg"><img src="assets/bouteille.webp" alt="bouteille"><span class="scan"></span></div>
+            <b>Photo</b><small>d'un objet isolé</small>
+          </div>
+          <div class="parrow"><i></i></div>
+          <div class="pnode">
+            <div class="pvis">
+              <svg viewBox="0 0 120 90" class="nn">
+                <g class="nn-l">
+                  <line x1="15" y1="15" x2="60" y2="10" />
+                  <line x1="15" y1="15" x2="60" y2="45" />
+                  <line x1="15" y1="15" x2="60" y2="80" />
+                  <line x1="15" y1="45" x2="60" y2="10" />
+                  <line x1="15" y1="45" x2="60" y2="45" />
+                  <line x1="15" y1="45" x2="60" y2="80" />
+                  <line x1="15" y1="75" x2="60" y2="10" />
+                  <line x1="15" y1="75" x2="60" y2="45" />
+                  <line x1="15" y1="75" x2="60" y2="80" />
+                  <line x1="60" y1="10" x2="105" y2="30" />
+                  <line x1="60" y1="45" x2="105" y2="30" />
+                  <line x1="60" y1="80" x2="105" y2="30" />
+                  <line x1="60" y1="10" x2="105" y2="60" />
+                  <line x1="60" y1="45" x2="105" y2="60" />
+                  <line x1="60" y1="80" x2="105" y2="60" />
+                </g>
+                <g class="nn-n">
+                  <circle cx="15" cy="15" r="6" />
+                  <circle cx="15" cy="45" r="6" />
+                  <circle cx="15" cy="75" r="6" />
+                  <circle cx="60" cy="10" r="6" />
+                  <circle cx="60" cy="45" r="6" />
+                  <circle cx="60" cy="80" r="6" />
+                  <circle cx="105" cy="30" r="6" />
+                  <circle cx="105" cy="60" r="6" />
+                </g>
+              </svg>
+            </div>
+            <b>Modèle</b><small>classifieur d'images</small>
+          </div>
+          <div class="parrow"><i></i></div>
+          <div class="pnode">
+            <div class="pvis presult">
+              <span class="tag t-verre">🍾 verre</span>
+              <div class="pbar"><i data-w="1" data-at="1.6"></i></div>
+              <span class="mono small">p = 1,00</span>
+            </div>
+            <b>Matière</b><small>+ probabilité</small>
+          </div>
+          <div class="parrow"><i></i></div>
+          <div class="pnode human">
+            <div class="pvis"><span class="big-emoji">🧑‍🏭</span></div>
+            <b>Le trieur</b><small>garde la décision</small>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="card" data-rv>
+            <h3>La question</h3>
+            <p class="q">À partir de la photo d'un objet isolé, <mark>prédire sa matière</mark> parmi six classes.</p>
+            <p class="muted">Une caméra bon marché peut-elle aider les trieurs d'un centre de tri&nbsp;?</p>
+          </div>
+          <div class="card" data-rv>
+            <h3>6 classes</h3>
+            <div class="chips">
+              <span class="chip t-verre">🍾 verre</span><span class="chip t-papier">📄 papier</span><span
+                class="chip t-carton">📦 carton</span>
+              <span class="chip t-plastique">🧴 plastique</span><span class="chip t-metal">🥫 métal</span><span
+                class="chip t-autre">🍌 autre</span>
+            </div>
+            <p class="muted small">« autre » = déchet non recyclable</p>
+          </div>
+          <div class="card" data-rv>
+            <h3>Critères de succès</h3>
+            <div class="crit">
+              <div class="crit-val">≥ 0,80</div>
+              <div><b>F1 macro</b><small>sur la validation</small></div>
+            </div>
+            <div class="crit">
+              <div class="crit-val">≥ 60 %</div>
+              <div><b>Exactitude</b><small>sur nos photos réelles</small></div>
+            </div>
+            <p class="muted small def">F1 macro = moyenne des F1 de chaque classe : chaque matière compte autant.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 3. DÉMARCHE ===================== -->
+      <section class="slide" data-cam="top" data-veil="full" data-name="Démarche" data-hook="steps"
+        data-notes="Chaîne complète : données, séparation par groupes pour éviter qu'une même photo soit des deux côtés, deux baselines, un modèle YOLO, puis évaluation. Le test n'est regardé qu'une fois.">
+        <h2 class="title" data-rv><span class="num">02</span>Notre démarche de bout en bout</h2>
+
+        <div class="steps">
+          <div class="track">
+            <div class="track-fill"></div>
+          </div>
+          <div class="step">
+            <div class="step-dot">1</div>
+            <div class="step-ico">🗂️</div><b>Données</b><small>17 365 images, 6 classes</small>
+          </div>
+          <div class="step">
+            <div class="step-dot">2</div>
+            <div class="step-ico">✂️</div><b>Séparation</b><small>70 / 15 / 15 par groupes</small>
+          </div>
+          <div class="step">
+            <div class="step-dot">3</div>
+            <div class="step-ico">📏</div><b>Baselines</b><small>Deux modèles simples</small>
+          </div>
+          <div class="step">
+            <div class="step-dot">4</div>
+            <div class="step-ico">🧠</div><b>YOLO</b><small>Transfert + augmentation</small>
+          </div>
+          <div class="step">
+            <div class="step-dot">5</div>
+            <div class="step-ico">🎯</div><b>Évaluation</b><small>Validation, puis test en S5</small>
+          </div>
+        </div>
+
+        <div class="grid3 principles">
+          <div class="card" data-rv>
+            <div class="card-ico">🔒</div>
+            <h3>Test intouché</h3>
+            <p>Gardé de côté jusqu'à S5 : évalué <mark>une seule fois</mark>.</p>
+          </div>
+          <div class="card" data-rv>
+            <div class="card-ico">🔁</div>
+            <h3>Reproductible</h3>
+            <p>Graine <code>42</code>, versions notées, séparation figée dans <code>split.csv</code>.</p>
+          </div>
+          <div class="card" data-rv>
+            <div class="card-ico">📝</div>
+            <h3>Tout est tracé</h3>
+            <p>Chaque essai ajoute une ligne à <code>experiments.csv</code>.</p>
+            <div class="csv" id="csvLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 4. DATASET ===================== -->
+      <section class="slide" data-cam="low" data-veil="full" data-name="Données"
+        data-notes="TrashNet : trop petit, classe « autre » rare, fond unique. Nouveau jeu : 17 365 images, classes équilibrées. Regroupement des copies d'une même photo avant la séparation.">
+        <h2 class="title" data-rv><span class="num">03</span>Nous avons changé de jeu de données</h2>
+
+        <div class="ds-layout">
+          <div class="ds-left">
+            <div class="card ds old" data-rv>
+              <div class="ds-badge bad">✕ Prévu</div>
+              <h3>TrashNet</h3>
+              <ul>
+                <li><b>2 527</b> images seulement</li>
+                <li>« autre » : <b>137</b> images (5,4 %)</li>
+                <li>Fond blanc unique, doublons possibles</li>
+              </ul>
+              <div class="bubble b-small"><span>2 527</span></div>
+            </div>
+            <div class="card ds new" data-rv>
+              <div class="ds-badge good">✓ Retenu</div>
+              <h3>Garbage Classification 3</h3>
+              <ul>
+                <li><b>17 365</b> images, 6 classes (CC BY 4.0)</li>
+                <li>« autre » → biodégradable : <b>3 717</b> images (21 %)</li>
+                <li>Classes bien plus équilibrées</li>
+              </ul>
+              <div class="bubble b-big"><span>17 365</span><small>× 6,9</small></div>
+            </div>
+          </div>
+
+          <div class="card ds-right" data-rv>
+            <h3>Images par classe</h3>
+            <div class="hbars">
+              <div class="hb t-verre"><span class="hb-l">🍾 verre</span>
+                <div class="hb-t"><i data-w="1"></i></div><span class="hb-v" data-count="4302">0</span>
+              </div>
+              <div class="hb t-autre"><span class="hb-l">🍌 biodégradable</span>
+                <div class="hb-t"><i data-w="0.864"></i></div><span class="hb-v" data-count="3717">0</span>
+              </div>
+              <div class="hb t-papier"><span class="hb-l">📄 papier</span>
+                <div class="hb-t"><i data-w="0.671"></i></div><span class="hb-v" data-count="2885">0</span>
+              </div>
+              <div class="hb t-carton"><span class="hb-l">📦 carton</span>
+                <div class="hb-t"><i data-w="0.555"></i></div><span class="hb-v" data-count="2389">0</span>
+              </div>
+              <div class="hb t-metal"><span class="hb-l">🥫 métal</span>
+                <div class="hb-t"><i data-w="0.489"></i></div><span class="hb-v" data-count="2103">0</span>
+              </div>
+              <div class="hb t-plastique"><span class="hb-l">🧴 plastique</span>
+                <div class="hb-t"><i data-w="0.458"></i></div><span class="hb-v" data-count="1969">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split" data-rv>
+          <div class="split-head"><b>Séparation 70 / 15 / 15 par groupes</b><span class="muted">graine 42 · les copies
+              d'une même photo restent du même côté</span></div>
+          <div class="split-bar">
+            <div class="sp sp-train" data-w="0.70" data-at="1.4"><b>Train</b><span data-count="12170"
+                data-at="1.4">0</span></div>
+            <div class="sp sp-val" data-w="0.151" data-at="1.9"><b>Val</b><span data-count="2620" data-at="1.9">0</span>
+            </div>
+            <div class="sp sp-test" data-w="0.149" data-at="2.3"><b>🔒 Test</b><span data-count="2575"
+                data-at="2.3">0</span></div>
+          </div>
+          <div class="split-foot"><span></span><span class="muted small">test gardé pour S5</span></div>
+        </div>
+      </section>
+
+      <!-- ===================== 5. BASELINES ===================== -->
+      <section class="slide" data-cam="close" data-veil="full" data-name="Baselines" data-hook="baselines"
+        data-notes="Un histogramme compte combien de pixels tombent dans chaque couleur. Ces nombres sont donnés à un classifieur linéaire. Mesures sur la validation (2 620 images).">
+        <h2 class="title" data-rv><span class="num">04</span>Deux baselines : ce qu'il faut battre</h2>
+
+        <div class="grid2 bl">
+          <div class="card" data-rv>
+            <h3><span class="pill">1</span>Classe majoritaire</h3>
+            <p>Le modèle répond toujours <span class="tag t-verre sm">verre</span>, la classe la plus fréquente. Il ne
+              regarde pas l'image : <b>c'est le plancher.</b></p>
+            <div class="tiles" id="majTiles"></div>
+            <div class="stat">
+              <div class="stat-big" data-count="24.7" data-dec="1" data-suffix=" %" data-at="1.8">0</div>
+              <div class="stat-sub">exactitude · F1 macro <b>0,066</b></div>
+            </div>
+          </div>
+          <div class="card" data-rv>
+            <h3><span class="pill">2</span>Couleurs + contours</h3>
+            <p>Chaque image est résumée par <b>138 nombres</b>, puis une <b>régression logistique</b> apprend à deviner
+              la matière.</p>
+            <div class="feat">
+              <div class="feat-strip" id="featStrip"></div>
+              <div class="feat-legend">
+                <span><i class="lg-hsv"></i><b>128</b> histogramme de couleurs (HSV)</span>
+                <span><i class="lg-edge"></i><b>1</b> quantité de contours</span>
+                <span><i class="lg-dir"></i><b>9</b> direction des contours</span>
+              </div>
+              <div class="feat-flow">
+                <span class="ff">138 nombres</span><span class="ff-arrow">→</span><span class="ff hl">Régression
+                  logistique</span><span class="ff-arrow">→</span><span class="ff"><span
+                    class="tag t-plastique sm">matière ?</span></span>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat-big" data-count="60.2" data-dec="1" data-suffix=" %" data-at="2.2">0</div>
+              <div class="stat-sub">exactitude · F1 macro <b>0,582</b> · rappel « autre » <b>414/567</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ruler" data-rv>
+          <div class="ruler-track">
+            <div class="ruler-goal"><span>objectif F1 ≥ 0,80</span></div>
+            <div class="rm rm-b1" style="left:6.6%"><span>Baseline 1<br><b>0,066</b></span></div>
+            <div class="rm rm-b2" style="left:58.2%"><span>Baseline 2<br><b>0,582</b></span></div>
+            <div class="rm rm-q" style="left:90%"><span>YOLO<br><b>?</b></span></div>
+          </div>
+          <div class="ruler-ticks">
+            <span>0</span><span>0,2</span><span>0,4</span><span>0,6</span><span>0,8</span><span>1</span></div>
+          <p class="ruler-cap">Des descripteurs simples suffisent à moitié : <mark>le modèle YOLO devra faire nettement
+              mieux.</mark></p>
+        </div>
+      </section>
+
+      <!-- ===================== 6. YOLO ===================== -->
+      <section class="slide" data-cam="scan" data-veil="full" data-name="Modèle YOLO" data-hook="yolo"
+        data-notes="Augmentation : on modifie légèrement les images d'apprentissage au hasard à chaque époque. Sans elle, la perte d'apprentissage tombe à 0 mais celle de validation reste autour de 0,40 : le modèle mémorise.">
+        <h2 class="title" data-rv><span class="num">05</span>Premier modèle : YOLO par transfert</h2>
+
+        <div class="yolo-layout">
+          <div class="yolo-left">
+            <div class="card" data-rv>
+              <h3>🧠 Transfert</h3>
+              <p class="small"><code>YOLO26n-cls</code> déjà entraîné, <b>9 couches figées</b> : on réutilise ce qu'il
+                sait déjà voir.</p>
+              <div class="layers" id="layers"></div>
+              <div class="layers-legend"><span><i class="frozen"></i>figées (déjà entraînées)</span><span><i
+                    class="train"></i>réentraînées → 6 matières</span></div>
+            </div>
+            <div class="card" data-rv>
+              <h3>⚙️ Réglages</h3>
+              <div class="specs"><span><b>128
+                    px</b>images</span><span><b>15</b>époques</span><span><b>42</b>graine</span></div>
+            </div>
+            <div class="card" data-rv>
+              <h3>🎲 Augmentation <small class="muted">(train seulement)</small></h3>
+              <div class="aug">
+                <figure>
+                  <div class="aug-img"><img src="assets/bouteille.webp" alt=""></div>
+                  <figcaption>original</figcaption>
+                </figure>
+                <figure>
+                  <div class="aug-img a-mirror"><img src="assets/bouteille.webp" alt=""></div>
+                  <figcaption>miroir</figcaption>
+                </figure>
+                <figure>
+                  <div class="aug-img a-light"><img src="assets/bouteille.webp" alt=""></div>
+                  <figcaption>luminosité</figcaption>
+                </figure>
+                <figure>
+                  <div class="aug-img a-crop"><img src="assets/bouteille.webp" alt=""></div>
+                  <figcaption>recadrage</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="card yolo-right" data-rv>
+            <div class="chart-head">
+              <h3>Perte (loss) par époque</h3>
+              <div class="legend">
+                <span><i class="lg-line red dashed"></i>sans aug · apprentissage</span>
+                <span><i class="lg-line red"></i>sans aug · validation</span>
+                <span><i class="lg-line green dashed"></i>avec aug · apprentissage</span>
+                <span><i class="lg-line green"></i>avec aug · validation</span>
+              </div>
+            </div>
+            <div id="lossChart" class="chart"></div>
+            <div class="chart-head">
+              <h3>Exactitude de validation</h3>
+            </div>
+            <div id="accChart" class="chart"></div>
+            <p class="caption">Avec augmentation, l'écart entre apprentissage et validation se réduit : <mark>moins de
+                surapprentissage.</mark></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 7. PARAMÈTRES ===================== -->
+      <section class="slide" data-cam="side" data-veil="full" data-name="Paramètres" data-hook="params"
+        data-notes="Paramètres clés d'entraînement pour la soutenance : IMGSZ 128 pour matcher la baseline 2 et aller vite, 15 époques avec patience 5 pour éviter l'overfitting, batch 32 optimisé GPU T4, et 9 couches gelées pour capitaliser sur les poids pré-entraînés.">
+        <h2 class="title" data-rv><span class="num">06</span>Résumé en un coup d'œil <span class="muted"
+            style="font-size:26px;font-weight:500;margin-left:8px"></span></h2>
+
+        <div class="card param-box" data-rv>
+          <table class="param-table">
+            <thead>
+              <tr>
+                <th style="width: 17%;">Paramètre</th>
+                <th style="width: 12%;">Valeur</th>
+                <th style="width: 35%;">Rôle simple</th>
+                <th style="width: 36%;">Pourquoi ce choix dans le projet&nbsp;?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="param-row">
+                <td>
+                  <div class="p-name"><span class="p-icon">🖼️</span><code>IMGSZ</code></div>
+                </td>
+                <td>
+                  <span class="p-val-pill">128</span>
+                </td>
+                <td>
+                  <b>Résolution des images</b> <span class="muted small">(128 &times; 128 px)</span>
+                </td>
+                <td>
+                  <mark>Entraînement rapide</mark> et comparaison équitable avec la Baseline 2.
+                </td>
+              </tr>
+              <tr class="param-row">
+                <td>
+                  <div class="p-name"><span class="p-icon">⏱️</span><code>EPOCHS</code></div>
+                </td>
+                <td>
+                  <span class="p-val-pill">15</span>
+                </td>
+                <td>
+                  <b>Nombre max de révisions complètes</b> du dataset
+                </td>
+                <td>
+                  Suffisant pour converger quand on utilise un modèle <mark>déjà pré-entraîné</mark>.
+                </td>
+              </tr>
+              <tr class="param-row">
+                <td>
+                  <div class="p-name"><span class="p-icon">🛑</span><code>PATIENCE</code></div>
+                </td>
+                <td>
+                  <span class="p-val-pill">5</span>
+                </td>
+                <td>
+                  <b>Arrêt si aucun progrès</b> après 5 passages
+                </td>
+                <td>
+                  Évite de perdre du temps et <mark>empêche le modèle d'apprendre par cœur</mark>.
+                </td>
+              </tr>
+              <tr class="param-row">
+                <td>
+                  <div class="p-name"><span class="p-icon">📦</span><code>BATCH</code></div>
+                </td>
+                <td>
+                  <span class="p-val-pill">32</span>
+                </td>
+                <td>
+                  <b>Nombre d'images traitées</b> simultanément
+                </td>
+                <td>
+                  Bon équilibre entre <mark>vitesse sur le GPU T4</mark> et stabilité de l'apprentissage.
+                </td>
+              </tr>
+              <tr class="param-row">
+                <td>
+                  <div class="p-name"><span class="p-icon">❄️</span><code>FREEZE</code></div>
+                </td>
+                <td>
+                  <span class="p-val-pill">9</span>
+                </td>
+                <td>
+                  <b>Nombre de couches du réseau bloquées</b>
+                </td>
+                <td>
+                  Garde la vision de base d'ImageNet et <mark>n'entraîne que la décision finale</mark> sur les 6
+                  classes.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="param-footer" data-rv>
+          <span class="pf-tip">💡 <b>Clé de soutenance :</b> ces 5 réglages garantissent un entraînement frugal, rapide
+            et sans surapprentissage.</span>
+        </div>
+      </section>
+
+      <!-- ===================== 8. RÉSULTATS ===================== -->
+      <section class="slide" data-cam="wide" data-veil="full" data-name="Résultats" data-hook="results"
+        data-notes="Les chiffres sont mesurés sur la validation du jeu public. Le critère de 60 % sur nos photos réelles reste à mesurer : c'est là que se verra l'écart.">
+        <h2 class="title" data-rv><span class="num">07</span>Résultats : YOLO bat les baselines</h2>
+
+        <div class="res-layout">
+          <div class="card res-chart" data-rv>
+            <h3>F1 macro sur la validation</h3>
+            <div class="cols">
+              <div class="cols-plot">
+                <div class="goal-line"><span>objectif 0,80</span></div>
+                <div class="col c-b1" style="left:40px">
+                  <div class="col-bar" data-h="0.066" data-at="0.8"><span class="col-v" data-count="0.066" data-dec="3"
+                      data-at="0.8">0</span></div>
+                </div>
+                <div class="col c-b2" style="left:260px">
+                  <div class="col-bar" data-h="0.582" data-at="1.0"><span class="col-v" data-count="0.582" data-dec="3"
+                      data-at="1.0">0</span></div>
+                </div>
+                <div class="col c-y" style="left:480px">
+                  <div class="col-bar" data-h="0.912" data-at="1.3"><span class="col-v" data-count="0.912" data-dec="3"
+                      data-at="1.3">0</span></div>
+                </div>
+                <div class="col c-ya" style="left:700px">
+                  <div class="col-bar" data-h="0.916" data-at="1.5"><span class="col-v" data-count="0.916" data-dec="3"
+                      data-at="1.5">0</span></div>
+                </div>
+                <svg class="delta" width="1000" height="480" viewBox="0 0 1000 480">
+                  <defs>
+                    <marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                      <path d="M0,0 L10,5 L0,10 z" fill="#d97706" />
+                    </marker>
+                  </defs>
+                  <line class="d-h" x1="400" y1="200.6" x2="900" y2="200.6" />
+                  <line class="d-v" x1="900" y1="200.6" x2="900" y2="48" marker-end="url(#ah)" />
+                  <text class="d-t" x="915" y="120">+33</text>
+                  <text class="d-s" x="915" y="150">points</text>
+                </svg>
+              </div>
+              <div class="cols-x">
+                <span style="left:40px">Majoritaire</span><span style="left:260px">Couleurs + contours</span><span
+                  style="left:480px">YOLO</span><span style="left:700px">YOLO + augm.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="res-right">
+            <div class="card take" data-rv>
+              <div class="take-big">+33 <small>points</small></div>
+              <p>de F1 macro face à la baseline 2 (0,582 → 0,916)</p>
+            </div>
+            <div class="card take" data-rv>
+              <h3>✅ Critères de la note atteints</h3>
+              <div class="rings">
+                <div class="ring-box">
+                  <svg viewBox="0 0 120 120" class="ring">
+                    <circle cx="60" cy="60" r="50" class="ring-bg" />
+                    <circle cx="60" cy="60" r="50" class="ring-fg r-grey" data-ring="0.730" data-at="1.4" />
+                  </svg>
+                  <div class="ring-txt"><b>414</b>/567</div><small>baseline 2</small>
+                </div>
+                <div class="ring-box">
+                  <svg viewBox="0 0 120 120" class="ring">
+                    <circle cx="60" cy="60" r="50" class="ring-bg" />
+                    <circle cx="60" cy="60" r="50" class="ring-fg r-green" data-ring="0.982" data-at="1.7" />
+                  </svg>
+                  <div class="ring-txt"><b>557</b>/567</div><small>YOLO</small>
+                </div>
+                <div class="ring-expl"><b>Rappel « autre »</b><br>F1 ≥ 0,80 ✓<br><span class="muted small">sur 567
+                    déchets « autre », combien sont reconnus</span></div>
+              </div>
+            </div>
+            <div class="card take warn" data-rv>
+              <h3>⚠️ À nuancer</h3>
+              <ul>
+                <li>jeu public, <b>validation seulement</b></li>
+                <li>l'augmentation change peu le score (0,912 → 0,916)</li>
+                <li>critère « 60 % sur nos photos réelles » : <b>reste à mesurer</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 9. DÉMO ===================== -->
+      <section class="slide" data-cam="scan" data-veil="full" data-name="Essais" data-hook="demo"
+        data-notes="Premiers essais du modèle sur des photos trouvées hors du jeu de données (dossier runs/classify/predict). Le sachet plastique, emballage très courant localement, sera un test clé.">
+        <h2 class="title" data-rv><span class="num">08</span>Premiers essais sur des photos hors jeu de données</h2>
+
+        <div class="grid3 demo">
+          <div class="card demo-card" data-rv>
+            <div class="demo-img"><img src="assets/bouteille.webp" alt="bouteille verte"><span
+                class="scanline"></span><span class="corner tl"></span><span class="corner tr"></span><span
+                class="corner bl"></span><span class="corner br"></span></div>
+            <div class="demo-res">
+              <div class="dr top t-verre"><span>🍾 verre</span>
+                <div class="dr-t"><i data-w="1" data-at="1.6"></i></div><b>1,00</b>
+              </div>
+              <div class="dr"><span>métal</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>plastique</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>autre</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>carton</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+            </div>
+          </div>
+          <div class="card demo-card" data-rv>
+            <div class="demo-img"><img src="assets/carton.webp" alt="morceaux de carton"><span
+                class="scanline"></span><span class="corner tl"></span><span class="corner tr"></span><span
+                class="corner bl"></span><span class="corner br"></span></div>
+            <div class="demo-res">
+              <div class="dr top t-carton"><span>📦 carton</span>
+                <div class="dr-t"><i data-w="1" data-at="2.0"></i></div><b>1,00</b>
+              </div>
+              <div class="dr"><span>papier</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>métal</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>autre</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+              <div class="dr"><span>verre</span>
+                <div class="dr-t"><i data-w="0.003"></i></div><b>0,00</b>
+              </div>
+            </div>
+          </div>
+          <div class="card demo-card next" data-rv>
+            <div class="demo-img"><img src="assets/sachet.webp" alt="sachet plastique"><span class="qmark">?</span>
+            </div>
+            <div class="demo-next">
+              <span class="tag t-plastique">🧴 sachet plastique</span>
+              <p>Emballage très courant au Burkina : <b>prochain test clé</b>, à mesurer sur nos propres photos.</p>
+            </div>
+          </div>
+        </div>
+        <p class="caption center" data-rv>Top-5 renvoyé par YOLO · photos isolées sur fond clair, proches du jeu public
+          : <mark>le vrai test, ce sont nos photos terrain.</mark></p>
+      </section>
+
+      <!-- ===================== 10. PERSPECTIVES ===================== -->
+      <section class="slide" data-cam="orbit" data-veil="full" data-name="Perspectives" data-hook="persp"
+        data-notes="Le jeu public ne reflète pas Ouagadougou : nos photos terrain mesureront l'écart. Ne pas utiliser sans validation sur de vrais tapis de tri.">
+        <h2 class="title" data-rv><span class="num">09</span>Perspectives : adapter au terrain burkinabè</h2>
+
+        <div class="persp">
+          <div class="pcol card" data-rv>
+            <div class="pcol-n">1</div>
+            <div class="pcol-ico">📍</div>
+            <h3>Terrain</h3>
+            <ul>
+              <li><b>30 photos ou plus</b> prises à Ouagadougou, fonds variés</li>
+              <li>Évaluées une seule fois (S5)</li>
+              <li>Mesurer l'écart avec le jeu public</li>
+            </ul>
+          </div>
+          <div class="pcol card" data-rv>
+            <div class="pcol-n">2</div>
+            <div class="pcol-ico">🔧</div>
+            <h3>Adaptation</h3>
+            <ul>
+              <li>Ajouter nos photos à l'apprentissage, <b>mesurer le gain</b></li>
+              <li>Emballages locaux : sachets, bouteilles, canettes</li>
+              <li>Classes alignées sur les filières locales (sachets plastiques)</li>
+            </ul>
+          </div>
+          <div class="pcol card" data-rv>
+            <div class="pcol-n">3</div>
+            <div class="pcol-ico">🚀</div>
+            <h3>Amélioration</h3>
+            <ul>
+              <li>Images plus grandes (<b>224 px</b>), modèle plus gros</li>
+              <li>Erreurs verre/plastique et papier/carton</li>
+              <li>Seuil de confiance : sinon «&nbsp;à trier à la main&nbsp;»</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="dont" data-rv><span class="dont-ico">⛔</span>
+          <div><b>À ne pas faire :</b> trier sur un vrai tapis sans validation préalable, ni décider seul d'une
+            éjection.</div>
+        </div>
+        <div class="motto" data-rv>Le modèle <em>propose</em>, le trieur <em>décide</em>.</div>
+      </section>
+
+      <!-- ===================== 11. MERCI ===================== -->
+      <section class="slide s-end" data-cam="hero" data-veil="left" data-name="Merci"
+        data-notes="Merci de votre attention. Place aux questions.">
+        <div class="title-wrap">
+          <div class="kicker" data-rv><span class="dot"></span>IIAA752 · Sujet 6</div>
+          <h1 class="mega" data-rv>Merci&nbsp;!<br><em>Des questions&nbsp;?</em></h1>
+          <div class="recap" data-rv>
+            <span><b>17 365</b> images</span><span><b>6</b> matières</span><span>F1 <b>0,916</b></span><span>rappel «
+              autre » <b>557/567</b></span>
+          </div>
+          <div class="authors" data-rv>
+            <div class="author"><span class="avatar">YO</span><b>Yassine Ouedraogo</b></div>
+            <div class="author"><span class="avatar">SB</span><b>Steve Hakira Bako</b></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="chrome-bottom">
+        <div class="progress" id="progress"></div>
+        <div class="counter"><span id="curNum">01</span><span class="muted"> / <span id="totNum">11</span></span></div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="notes">
+    <div class="notes-head">Notes orateur <kbd>N</kbd></div>
+    <p id="notesText"></p>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="lib/gsap.min.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
